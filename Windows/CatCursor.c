@@ -5,6 +5,7 @@
 #include "Tray.h"
 #include <mmsystem.h>
 #include <objbase.h>
+#include <shellapi.h>
 #include <wtsapi32.h>
 #include <stdio.h>
 #include <wchar.h>
