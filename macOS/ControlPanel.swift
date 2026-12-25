@@ -1,4 +1,4 @@
-//! 菜单栏面板提供双语设置和原作者信息，偏好及系统操作仍由 Companion 管理。
+//! 菜单栏面板提供双语设置、原作者署名和作品链接，偏好及系统操作仍由 Companion 管理。
 //! 两个页面共用原生滚动窗口，只有用户点击链接时才打开外部站点。
 import SwiftUI
 
@@ -183,8 +183,8 @@ struct ControlPanel: View {
             VStack(alignment: .leading, spacing: 11) {
                 Text(text("Original creator", "原作者")).font(.caption).foregroundStyle(.secondary)
                 creditLink("@bitan_builds", "https://x.com/bitan_builds", icon: "person.crop.circle")
-                Text(text("The original web experience, cat artwork, animations and sounds are by @bitan_builds. Used with permission.",
-                          "原版网页、猫咪造型、动作与音效由 @bitan_builds 创作。桌面版已获授权使用。"))
+                Text(text("The original web experience, cat artwork, animations and sounds are by @bitan_builds.",
+                          "原版网页、猫咪造型、动作与音效由 @bitan_builds 创作。"))
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
                 Divider()
                 creditLink(text("Original post on X", "在 X 查看原帖"),

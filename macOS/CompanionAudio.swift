@@ -1,4 +1,4 @@
-//! 反馈音模块监听默认输出设备的音量变化，在独立串行队列播放授权音效与备用短音。
+//! 反馈音模块监听默认输出设备的音量变化，在独立串行队列播放本地音效与备用短音。
 //! 不接收键盘事件，不改变用户音量，不打开录音设备。
 import Foundation
 import AVFAudio
@@ -92,7 +92,7 @@ final class CompanionAudio {
         playback.async { [weak self] in self?.playClip(sound) }
     }
 
-    /// 按资源名缓存授权 WAV，启动失败时尝试一次共享内核的备用音。
+    /// 按资源名缓存原声 WAV，启动失败时尝试一次共享内核的备用音。
     private func playClip(_ sound: CCSound) {
         // 载入用户实际触发的音效，避免启动时创建整套播放器。
         guard let source = cc_sound_name(sound) else { return }

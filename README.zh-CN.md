@@ -21,7 +21,7 @@
 
 ![黑猫坐下、橘猫奔跑、黑猫拍爪、橘猫打盹和黑猫回应](Assets/CatPreview.png)
 
-**Cat Cursor 原作者是 [@bitan_builds](https://x.com/bitan_builds)。** [cxyax](https://github.com/cxyax) 独立维护 macOS 和 Windows 桌面移植，已获授权使用原作的猫咪造型、动画和音效。上图是动作合辑，桌面上一次显示一只猫。
+**Cat Cursor 原作者是 [@bitan_builds](https://x.com/bitan_builds)。** macOS 和 Windows 桌面版由 [cxyax](https://github.com/cxyax) 独立维护，沿用原作的猫咪造型、动画和音效。上图是动作合辑，桌面上一次显示一只猫。
 
 # 1、下载与安装
 

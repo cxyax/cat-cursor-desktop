@@ -21,7 +21,7 @@
 
 ![Black and ginger cats sitting, running, tapping, sleeping and meowing](Assets/CatPreview.png)
 
-**Original Cat Cursor by [@bitan_builds](https://x.com/bitan_builds).** This independent desktop adaptation by [cxyax](https://github.com/cxyax) uses the original artwork, animations and sounds with permission. The preview shows several poses. One cat appears on your desktop at a time.
+**Original Cat Cursor by [@bitan_builds](https://x.com/bitan_builds).** [cxyax](https://github.com/cxyax) maintains the independent macOS and Windows adaptation, which uses the original artwork, animations and sounds. The preview shows several poses. One cat appears on your desktop at a time.
 
 # 1、Download and install
 

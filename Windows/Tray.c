@@ -1,5 +1,5 @@
 /**
- * 托盘提供双语菜单、作者信息、主动试听、菜单避让和毛线球控制，使用 Win32 控件和当前用户注册表。
+ * 托盘提供双语菜单、原作者署名与作品链接、主动试听、菜单避让和毛线球控制，使用 Win32 控件和当前用户注册表。
  * 只在明确选择登录启动时设置本程序的启动项，从不写入系统光标配置。
  */
 #include "Tray.h"
@@ -109,7 +109,7 @@ static HRESULT CALLBACK credit_link(HWND window, UINT notification, WPARAM butto
     return S_OK;
 }
 
-/** 原生作者信息页突出原作署名和授权来源，单独列出桌面移植项目。 */
+/** 原生作者信息页展示原作者署名与作品链接，单独列出桌面移植项目。 */
 void tray_about(HWND window) {
     // 共用托盘图标，不创建第二套常驻窗口或联网加载网页内容。
     TASKDIALOG_BUTTON close = {IDCLOSE, tray_text(L"Close", L"关闭")};
@@ -122,10 +122,10 @@ void tray_about(HWND window) {
     about.pszMainInstruction = tray_text(L"Cat Cursor · Desktop " CAT_DESKTOP_VERSION, L"猫咪指针 · 桌面版 " CAT_DESKTOP_VERSION);
     about.pszContent = tray_text(
         L"Original creator   <a href=\"creator\">@bitan_builds</a>\n\n"
-        L"The original web experience, cat artwork, animations and sounds are by @bitan_builds. Used with permission.\n\n"
+        L"The original web experience, cat artwork, animations and sounds are by @bitan_builds.\n\n"
         L"<a href=\"post\">Original post on X</a>     <a href=\"web\">Play the web version</a>",
         L"原作者   <a href=\"creator\">@bitan_builds</a>\n\n"
-        L"原版网页、猫咪造型、动作与音效由 @bitan_builds 创作。桌面版已获授权使用。\n\n"
+        L"原版网页、猫咪造型、动作与音效由 @bitan_builds 创作。\n\n"
         L"<a href=\"post\">在 X 查看原帖</a>     <a href=\"web\">体验原版网页</a>");
     about.pszFooter = tray_text(L"Desktop adaptation   <a href=\"desktop\">cxyax / cat-cursor-desktop</a>",
                                 L"桌面移植   <a href=\"desktop\">cxyax / cat-cursor-desktop</a>");

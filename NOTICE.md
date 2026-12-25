@@ -4,7 +4,7 @@
 
 # 1、Original work
 
-**[@bitan_builds](https://x.com/bitan_builds)** created the original Cat Cursor web experience, cat designs, animations and sounds. The desktop project uses these materials with the creator’s permission.
+**[@bitan_builds](https://x.com/bitan_builds)** created the original Cat Cursor web experience, cat designs, animations and sounds.
 
 The original artwork appears in the animation pack, the black and ginger cats, the preview, the app icons and the README logo. The desktop edition combines the original stretch and walk poses for the dragging animation. The original sounds are bundled with the app. All rights in these source materials remain with their respective owners.
 
@@ -16,7 +16,7 @@ For permission beyond the rights you already have, contact the appropriate right
 
 # 3、原作与素材
 
-**[@bitan_builds](https://x.com/bitan_builds)** 创作了 Cat Cursor 原版网页、猫咪造型、动作与音效。桌面项目已获原作者授权使用这些素材。
+**[@bitan_builds](https://x.com/bitan_builds)** 创作了 Cat Cursor 原版网页、猫咪造型、动作与音效。
 
 原画用于动画包、黑猫与橘猫、预览图、应用图标及 README 标志。拖动时的后腿步态由原作的伸爪与行走姿势组合而成。应用内置原作音效。原始素材的权利归各自权利人所有。
 
