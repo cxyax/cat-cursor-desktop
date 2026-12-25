@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 226 114" fill="none">
+  <ellipse cx="171" cy="90" rx="49" ry="9" fill="#97551b" opacity=".22"/>
+  <path d="M5 100c31 6 55-27 84-15 23 10-8 24-14 9-8-22 48-5 71-13" stroke="#cb5650" stroke-width="6" stroke-linecap="round"/>
+  <path d="M5 99c31 6 55-27 84-15 23 10-8 24-14 9-8-22 48-5 71-13" stroke="#ff8b7f" stroke-width="3.5" stroke-linecap="round"/>
+  <circle id="ball" cx="168" cy="50" r="43" fill="#fc8074" stroke="#bd524d" stroke-width="3"/>
+  <clipPath id="wool"><circle cx="168" cy="50" r="42"/></clipPath>
+  <g clip-path="url(#wool)" stroke="#c7524b" stroke-width="3.3" stroke-linecap="round">
+    <path d="M171 4q-3 40 42 55M180 4q-2 30 36 46M189 6q-1 18 25 33M161 2q-3 34 28 53M152 4q-1 28 23 49M143 7q1 21 21 45"/>
+    <path d="M121 24q26 2 53 27l-39 41-19-20Z" fill="#ff9081"/>
+    <path d="M119 33q27 2 48 23M118 43q19 0 42 20M122 52q13 1 31 18M119 62q11 0 28 17"/>
+    <path d="M129 81q27-41 87-24l-6 40-63 4Z" fill="#f57870"/>
+    <path d="M135 87q25-35 80-21M145 91q24-27 66-16M154 96q20-21 50-12M171 96q11-8 22-4"/>
+    <path d="M143 20q3-4 5-5m-15 24 5-10m19-11 4-4" stroke="#ffc7b7" stroke-width="4"/>
+  </g>
+</svg>

@@ -14,7 +14,8 @@
 <p align="center">
   <a href="README.md">English</a> · <b>简体中文</b>
   · <a href="https://github.com/cxyax/cat-cursor-desktop">GitHub</a>
-  · <a href="https://github.com/cxyax/cat-cursor-desktop/releases/latest">下载</a>
+  · <a href="https://cxyax.github.io/cat-cursor-desktop/">中文下载页</a>
+  · <a href="https://github.com/cxyax/cat-cursor-desktop/releases/latest">GitHub 发行版</a>
   · <a href="https://x.com/bitan_builds/status/2136065279038029899">原帖</a>
   · <a href="https://cat-cursor-xi.vercel.app/#play">原版网页</a>
 </p>
@@ -25,7 +26,7 @@
 
 # 1、下载与安装
 
-打开[最新发行版](https://github.com/cxyax/cat-cursor-desktop/releases/latest)，按下表选择文件。发布页底部的 Source code 是源码压缩包，普通用户直接下载对应平台的应用即可。
+打开[中文下载页](https://cxyax.github.io/cat-cursor-desktop/)，选择 Windows 或 macOS。网页和安装包都由 GitHub Pages 提供。下载较慢时，可使用下表中的 [GitHub 发行版](https://github.com/cxyax/cat-cursor-desktop/releases/latest)直链。
 
 | 设备 | 下载 | 首次使用 |
 | --- | --- | --- |

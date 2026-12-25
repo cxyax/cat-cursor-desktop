@@ -14,6 +14,7 @@
 <p align="center">
   <b>English</b> · <a href="README.zh-CN.md">简体中文</a>
   · <a href="https://github.com/cxyax/cat-cursor-desktop">GitHub</a>
+  · <a href="https://cxyax.github.io/cat-cursor-desktop/">中文下载页</a>
   · <a href="https://github.com/cxyax/cat-cursor-desktop/releases/latest">Download</a>
   · <a href="https://x.com/bitan_builds/status/2136065279038029899">Original post</a>
   · <a href="https://cat-cursor-xi.vercel.app/#play">Web version</a>

@@ -1,0 +1,88 @@
+# 中文下载站只发布页面资源和经校验的最新正式安装包，不将安装包提交到 Git 历史。
+name: Deploy download page
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - Web/**
+      - Assets/Logo.png
+      - Assets/Sounds/meow1.wav
+      - NOTICE.md
+      - .github/workflows/pages.yml
+  workflow_run:
+    workflows: ["Build and release"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Verify packages and prepare the Chinese download page
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' && endsWith(github.event.workflow_run.display_title, ' · publish')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Stage the site and match each download to its release digest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # 仅从仓库正式发布记录取包。即使同一标签重新打包，也按新资产编号读取并校验。
+          release=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")
+          tag=$(jq -er '.tag_name' <<< "$release")
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          files=(CatCursor-macOS-universal.dmg CatCursor-macOS-universal.zip CatCursor-Windows-x64.zip CatCursor-Windows-ARM64.zip)
+          mkdir -p _site/downloads _site/Assets/Sounds
+          cp -R Web _site/
+          cp index.html NOTICE.md _site/
+          cp Assets/Logo.png _site/Assets/
+          cp Assets/Sounds/meow1.wav _site/Assets/Sounds/
+          cd _site/downloads
+          for file in "${files[@]}" SHA256SUMS.txt; do
+            asset=$(jq -ce --arg name "$file" '.assets[] | select(.name == $name and .state == "uploaded")' <<< "$release")
+            id=$(jq -er '.id' <<< "$asset")
+            gh api "repos/$GITHUB_REPOSITORY/releases/assets/$id" -H 'Accept: application/octet-stream' > "$file"
+            checksum=$(sha256sum "$file" | cut -d ' ' -f1)
+            [[ "sha256:$checksum" == "$(jq -er '.digest' <<< "$asset")" ]]
+          done
+          # 只校验约定的四个文件，避免清单内出现额外路径或缺失下载项。
+          sha256sum "${files[@]}" | diff -u SHA256SUMS.txt -
+          cd ..
+          # 将版本和清单摘要写入静态页面，首屏和下载都无须浏览器访问 GitHub API。
+          sed -i -E "s|data-version>v[0-9.]+|data-version>$tag|g; s|(href=\"\./downloads/[^\"?]+)\"|\1?v=$tag-${checksum:0:12}\"|g" index.html
+          for file in "${files[@]}" SHA256SUMS.txt; do
+            grep -Fq "href=\"./downloads/$file?" index.html
+          done
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- 中文下载页负责展示桌面版、分发同站安装包和提供安装指引。页面资源由 Pages 工作流一同发布。 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#efefed">
+  <title>猫咪指针 Cat Cursor · Windows 和 macOS 桌面版下载</title>
+  <meta name="description" content="把一只会跟着鼠标走、伸爪拍击、玩毛线球的小猫带上桌面。下载 Cat Cursor 独立桌面版，支持 Windows 和 macOS。">
+  <link rel="icon" type="image/png" href="./Assets/Logo.png">
+  <link rel="stylesheet" href="./Web/download.css">
+  <script defer src="./Web/download.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><img src="./Assets/Logo.png" width="46" height="46" alt="">Cat Cursor</div>
+    <nav aria-label="项目链接">
+      <a class="chip github" href="https://github.com/cxyax/cat-cursor-desktop" aria-label="GitHub 仓库">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.2A11 11 0 0 0 8.52 22.64c.55.1.75-.24.75-.53v-2.05c-3.06.66-3.71-1.3-3.71-1.3-.5-1.28-1.22-1.62-1.22-1.62-1-.68.07-.67.07-.67 1.11.08 1.69 1.14 1.69 1.14.98 1.68 2.58 1.2 3.21.92.1-.71.39-1.2.7-1.48-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.44-2.18 1.14-2.95-.11-.28-.49-1.4.11-2.91 0 0 .93-.3 3.03 1.13a10.55 10.55 0 0 1 5.5 0c2.1-1.43 3.03-1.13 3.03-1.13.6 1.51.22 2.63.11 2.91.7.77 1.14 1.75 1.14 2.95 0 4.23-2.58 5.16-5.03 5.43.4.35.75 1.02.75 2.06v3.01c0 .29.2.64.76.53A11 11 0 0 0 12 1.2Z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a class="chip play" href="https://cat-cursor-xi.vercel.app/#play">在线试玩
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 18.5 18.5 5.5M6 5.5h12.5V18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>给你的鼠标<br>添一只<span class="accent">小猫<svg viewBox="0 0 180 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16C43 5 113-2 175 9 114 6 56 10 4 16Z" fill="#f6bc37" stroke="#f6bc37" stroke-width="5" stroke-linejoin="round"/></svg></span>。</h1>
+      <p>移动鼠标，它跟着跑。点击时，它伸爪拍一拍。<br>等你停下来，它就蜷在一旁打个盹。</p>
+    </div>
+
+    <section class="preview" aria-label="猫咪指针预览">
+      <div class="scene">
+        <div class="rug"></div>
+        <div class="shadow"></div>
+        <img class="yarn" src="./Web/media/yarn.svg" alt="" width="226" height="114">
+        <button type="button" class="cat" id="cat" aria-label="听黑猫叫一声" disabled>
+          <img id="pose" src="./Web/media/black-sit.png" alt="坐在黄色地垫上的黑猫" fetchpriority="high" width="1000" height="1000" draggable="false">
+          <span class="hint" aria-hidden="true">点我听听
+            <svg viewBox="0 0 92 64" fill="none"><path d="M86 4C85 29 58 46 8 40M24 26 5 40l17 17" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="bubble" aria-hidden="true">喵～</span>
+        </button>
+      </div>
+      <div class="coats" role="group" aria-label="切换预览毛色" hidden>
+        <button type="button" data-coat="black" aria-pressed="true">黑猫</button>
+        <button type="button" data-coat="orange" aria-pressed="false">橘猫</button>
+      </div>
+      <audio id="voice" src="./Assets/Sounds/meow1.wav" preload="none"></audio>
+      <span id="sound-status" class="visually-hidden" role="status"></span>
+    </section>
+
+    <section class="downloads" aria-labelledby="download-title">
+      <div class="section-head">
+        <h2 id="download-title">桌面版下载</h2>
+        <span class="version" data-version>v0.1.0</span>
+        <a id="instructions" href="https://github.com/cxyax/cat-cursor-desktop/blob/main/README.zh-CN.md" aria-haspopup="dialog">安装指南
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        </a>
+      </div>
+      <!-- 同站直链无需脚本。仅当浏览器明确返回 Windows ARM64 时才对调两个 Windows 下载入口。 -->
+      <div class="platforms">
+        <div>
+          <a class="primary" id="windows" href="./downloads/CatCursor-Windows-x64.zip" download aria-describedby="windows-note">
+            <svg class="system" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 3.8 10.3 2.5v8.8H1zm10.7-1.5L23 .7v10.6H11.7zM1 12.7h9.3v8.8L1 20.2zm10.7 0H23v10.6l-11.3-1.6z"/></svg>
+            Windows
+            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+          </a>
+          <p id="windows-note">Windows 10 / 11 · x64</p>
+        </div>
+        <div>
+          <a class="primary" href="./downloads/CatCursor-macOS-universal.dmg" download aria-describedby="mac-note">
+            <svg class="system" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.9 12.7c0-2.8 2.3-4.2 2.4-4.3a5.3 5.3 0 0 0-4.1-2.2c-1.7-.2-3.4 1-4.3 1s-2.3-.9-3.7-.9a5.5 5.5 0 0 0-4.7 2.9C.4 12.7 2 18 4 20.9c.9 1.4 2 2.9 3.5 2.8 1.4 0 2-1 3.7-1s2.2 1 3.8 1c1.5 0 2.5-1.4 3.4-2.8a12 12 0 0 0 1.6-3.4 5.2 5.2 0 0 1-3.1-4.8ZM14.4 4.4A5.1 5.1 0 0 0 15.6.7a5.3 5.3 0 0 0-3.4 1.8 4.9 4.9 0 0 0-1.3 3.6 4.4 4.4 0 0 0 3.5-1.7Z"/></svg>
+            macOS
+            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+          </a>
+          <p id="mac-note">macOS 14+ · 通用 DMG</p>
+        </div>
+      </div>
+      <div class="alternatives">
+        <a id="windows-other" href="./downloads/CatCursor-Windows-ARM64.zip" download>Windows ARM64</a>
+        <a href="./downloads/CatCursor-macOS-universal.zip" download>macOS ZIP</a>
+        <a href="./downloads/SHA256SUMS.txt" download>SHA-256 校验</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>原作 <a href="https://www.catcursor.space/">@bitan_builds</a> · <a href="https://x.com/bitan_builds/status/2136065279038029899">原帖</a></div>
+    <div>独立桌面移植 <a href="https://github.com/cxyax">cxyax</a></div>
+    <div class="backup"><a href="./NOTICE.md">权利说明</a> · <a href="https://github.com/cxyax/cat-cursor-desktop/releases/latest">GitHub 备用下载 ↗</a></div>
+  </footer>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="section-head">
+      <h2 id="guide-title">安装指南</h2>
+      <form method="dialog"><button class="close" aria-label="关闭安装指南">×</button></form>
+    </div>
+    <h3>Windows 10（1803 及以上）和 Windows 11</h3>
+    <p>Intel 和 AMD 电脑下载 x64 版。Windows 11 的 Arm 电脑下载 ARM64 版。可在「设置 → 系统 → 系统信息」查看系统类型。</p>
+    <p>完整解压 ZIP，打开 <b>CatCursor.exe</b>。点击任务栏右侧的猫咪图标，在 Language 中选择简体中文。</p>
+    <h3>macOS 14 及以上</h3>
+    <p>Apple 芯片和 Intel 机型使用同一个包。打开 DMG 或解压 ZIP，把 <b>CatCursor.app</b> 拖进「应用程序」后打开。在顶部菜单栏点击猫咪图标，即可切换中文。</p>
+    <h3>首次打开前</h3>
+    <p>Windows 程序未签名。Mac 版使用临时签名，未经 Apple 公证。请先核对来源和 <a href="./downloads/SHA256SUMS.txt" download>SHA-256 校验值</a>，保留系统安全保护。</p>
+    <p>如果本站下载较慢，可前往 <a href="https://github.com/cxyax/cat-cursor-desktop/releases/latest">GitHub 发行页</a> 下载同一版本。</p>
+  </dialog>
+</body>
+</html>
