@@ -1,0 +1,44 @@
+// 桌面程序以只读资源内嵌图标、授权原画和音效，资源名与共享音效表一致。
+#pragma code_page(65001)
+#include <winver.h>
+
+101 ICON "CatCursor.ico"
+102 RCDATA "Cats.catpack"
+meow1 WAVE "Sounds/meow1.wav"
+meow2 WAVE "Sounds/meow2.wav"
+meow3 WAVE "Sounds/meow3.wav"
+meow4 WAVE "Sounds/meow4.wav"
+mew1 WAVE "Sounds/mew1.wav"
+mew2 WAVE "Sounds/mew2.wav"
+pat WAVE "Sounds/pat.wav"
+pats WAVE "Sounds/pats.wav"
+rub WAVE "Sounds/rub.wav"
+drop WAVE "Sounds/drop.wav"
+fall WAVE "Sounds/fall.wav"
+roll WAVE "Sounds/roll.wav"
+purr WAVE "Sounds/purr.wav"
+sleep WAVE "Sounds/sleep.wav"
+
+1 VERSIONINFO
+FILEVERSION 0,1,0,0
+PRODUCTVERSION 0,1,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404B0"
+        BEGIN
+            VALUE "FileDescription", "猫咪指针\0"
+            VALUE "FileVersion", "0.1.0\0"
+            VALUE "InternalName", "CatCursor\0"
+            VALUE "OriginalFilename", "CatCursor.exe\0"
+            VALUE "ProductName", "猫咪指针\0"
+            VALUE "ProductVersion", "0.1.0\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

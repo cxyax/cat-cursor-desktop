@@ -1,0 +1,10 @@
+# 本机开发工具与构建输出
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.vs/
+out/
+build/
+cmake-build-*/
+CMakeUserPresets.json

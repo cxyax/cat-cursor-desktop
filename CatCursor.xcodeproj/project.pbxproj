@@ -1,0 +1,213 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		110000000000000000000001 /* CatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000001; };
+		110000000000000000000002 /* Companion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000002; };
+		110000000000000000000003 /* CompanionAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000003; };
+		110000000000000000000004 /* SpritePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000004; };
+		110000000000000000000005 /* ControlPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000005; };
+		110000000000000000000006 /* CursorSession.c in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000006; };
+		110000000000000000000007 /* Motion.c in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000007; };
+		110000000000000000000008 /* Drawing.c in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000008; };
+		110000000000000000000009 /* CatArt.c in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000009; };
+		11000000000000000000000A /* Sound.c in Sources */ = {isa = PBXBuildFile; fileRef = 22000000000000000000000A; };
+		11000000000000000000000B /* CatCursor.icns in Resources */ = {isa = PBXBuildFile; fileRef = 22000000000000000000000B; };
+		11000000000000000000000C /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 22000000000000000000000C; };
+		11000000000000000000000D /* Cats.catpack in Resources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000013; };
+		11000000000000000000000E /* Sounds in Resources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000014; };
+		11000000000000000000000F /* Yarn.c in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000015; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		220000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatApp.swift; sourceTree = "<group>"; };
+		220000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Companion.swift; sourceTree = "<group>"; };
+		220000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionAudio.swift; sourceTree = "<group>"; };
+		220000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpritePanel.swift; sourceTree = "<group>"; };
+		220000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlPanel.swift; sourceTree = "<group>"; };
+		220000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = CursorSession.c; sourceTree = "<group>"; };
+		220000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Motion.c; sourceTree = "<group>"; };
+		220000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Drawing.c; sourceTree = "<group>"; };
+		220000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = CatArt.c; sourceTree = "<group>"; };
+		22000000000000000000000A = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Sound.c; sourceTree = "<group>"; };
+		22000000000000000000000B = {isa = PBXFileReference; lastKnownFileType = image.icns; path = CatCursor.icns; sourceTree = "<group>"; };
+		22000000000000000000000C = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Carbon.framework; path = System/Library/Frameworks/Carbon.framework; sourceTree = SDKROOT; };
+		22000000000000000000000D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CatBridge.h; sourceTree = "<group>"; };
+		22000000000000000000000E = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CatCore.h; sourceTree = "<group>"; };
+		22000000000000000000000F = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Drawing.h; sourceTree = "<group>"; };
+		220000000000000000000010 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		220000000000000000000011 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CatCursor.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		220000000000000000000012 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CatCursor.xcconfig; sourceTree = "<group>"; };
+		220000000000000000000013 = {isa = PBXFileReference; lastKnownFileType = file; path = Cats.catpack; sourceTree = "<group>"; };
+		220000000000000000000014 = {isa = PBXFileReference; lastKnownFileType = folder; path = Sounds; sourceTree = "<group>"; };
+		220000000000000000000015 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Yarn.c; sourceTree = "<group>"; };
+		220000000000000000000016 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Yarn.h; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		330000000000000000000001 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (11000000000000000000000C,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		440000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				440000000000000000000002 /* macOS */,
+				440000000000000000000003 /* Shared */,
+				440000000000000000000005 /* Assets */,
+				22000000000000000000000C /* Carbon.framework */,
+				440000000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		440000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				220000000000000000000001, 220000000000000000000002,
+				220000000000000000000003, 220000000000000000000004,
+				220000000000000000000005, 220000000000000000000006,
+				22000000000000000000000D, 220000000000000000000010,
+				22000000000000000000000B, 220000000000000000000012,
+			);
+			path = macOS;
+			sourceTree = "<group>";
+		};
+		440000000000000000000003 = {
+			isa = PBXGroup;
+			children = (
+				22000000000000000000000E, 220000000000000000000007,
+				22000000000000000000000F, 220000000000000000000008,
+				220000000000000000000009, 22000000000000000000000A,
+				220000000000000000000015, 220000000000000000000016,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		440000000000000000000004 = {
+			isa = PBXGroup;
+			children = (220000000000000000000011,);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		440000000000000000000005 = {
+			isa = PBXGroup;
+			children = (220000000000000000000013, 220000000000000000000014,);
+			path = Assets;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		550000000000000000000001 /* CatCursor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 880000000000000000000002;
+			buildPhases = (330000000000000000000002, 330000000000000000000001, 330000000000000000000003,);
+			buildRules = ();
+			dependencies = ();
+			name = CatCursor;
+			productName = CatCursor;
+			productReference = 220000000000000000000011;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		660000000000000000000001 = {
+			isa = PBXProject;
+			attributes = { BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1600; };
+			buildConfigurationList = 880000000000000000000001;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (zh_CN, en, Base,);
+			mainGroup = 440000000000000000000001;
+			productRefGroup = 440000000000000000000004;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (550000000000000000000001,);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		330000000000000000000002 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				110000000000000000000001, 110000000000000000000002,
+				110000000000000000000003, 110000000000000000000004,
+				110000000000000000000005, 110000000000000000000006,
+				110000000000000000000007, 110000000000000000000008,
+				110000000000000000000009, 11000000000000000000000A,
+				11000000000000000000000F,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+		330000000000000000000003 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (11000000000000000000000B, 11000000000000000000000D, 11000000000000000000000E,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		770000000000000000000001 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				GCC_C_LANGUAGE_STANDARD = c11;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+			name = Debug;
+		};
+		770000000000000000000002 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				GCC_C_LANGUAGE_STANDARD = c11;
+				GCC_OPTIMIZATION_LEVEL = 3;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		770000000000000000000003 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 220000000000000000000012;
+			buildSettings = {};
+			name = Debug;
+		};
+		770000000000000000000004 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 220000000000000000000012;
+			buildSettings = {};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		880000000000000000000001 = {isa = XCConfigurationList; buildConfigurations = (770000000000000000000001, 770000000000000000000002,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		880000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (770000000000000000000003, 770000000000000000000004,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = 660000000000000000000001;
+}
