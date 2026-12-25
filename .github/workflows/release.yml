@@ -1,5 +1,5 @@
 # 由 GitHub 托管的 macOS 与 Windows 运行器构建发行包。
-# 普通构建只读仓库，全部目标完成后才允许独立的发布任务创建 Release。
+# 普通构建只读仓库，全部目标完成后才允许发布。覆盖旧包须在 main 手动确认版本。
 name: Build and release
 run-name: Cat Cursor · ${{ github.ref_name }} · ${{ (github.ref_type == 'tag' || inputs.publish) && 'publish' || 'build' }}
 
@@ -10,6 +10,10 @@ on:
         description: Publish a GitHub Release from main after all packages succeed
         type: boolean
         default: false
+      replace_tag:
+        description: To replace an existing release, enable Publish and enter its exact tag (e.g. v0.1.0)
+        type: string
+        required: false
   push:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
@@ -35,6 +39,9 @@ jobs:
       - name: Match the app, executable, and release tag
         id: version
         shell: bash
+        env:
+          REPLACE_TAG: ${{ inputs.replace_tag }}
+          PUBLISH: ${{ inputs.publish }}
         run: |
           set -euo pipefail
           version=$(awk '/^MARKETING_VERSION = / {print $3}' macOS/CatCursor.xcconfig)
@@ -44,6 +51,11 @@ jobs:
           grep -Fq "FILEVERSION ${version//./,},0" Windows/CatCursor.rc
           if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
             echo "::error::The tag must match v$version"
+            exit 1
+          fi
+          # 防止输错版本、选错分支或普通构建误覆盖已发布的文件。
+          if [[ -n "$REPLACE_TAG" && ( "$GITHUB_EVENT_NAME" != workflow_dispatch || "$GITHUB_REF" != refs/heads/main || "$PUBLISH" != true || "$REPLACE_TAG" != "v$version" ) ]]; then
+            echo "::error::Replacement requires a manual publish from main for v$version"
             exit 1
           fi
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
@@ -188,12 +200,35 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
+          REPLACE_TAG: ${{ inputs.replace_tag }}
         run: |
           set -euo pipefail
           files=(CatCursor-macOS-universal.dmg CatCursor-macOS-universal.zip CatCursor-Windows-x64.zip CatCursor-Windows-ARM64.zip)
           for file in "${files[@]}"; do test -s "$file"; done
           sha256sum "${files[@]}" > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
+          if [[ -n "$REPLACE_TAG" ]]; then
+            # 只更新仍指向本次构建分支的正式发行版，保留发布页、说明和原有下载地址。
+            api="repos/$GITHUB_REPOSITORY"
+            release=$(gh api "$api/releases/tags/$TAG")
+            jq -e '.draft == false and .prerelease == false and .immutable == false' <<< "$release" >/dev/null
+            old_sha=$(gh api "$api/git/ref/tags/$TAG" --jq 'select(.object.type == "commit") | .object.sha')
+            [[ -n "$old_sha" && "$(gh api "$api/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
+            [[ "$(gh api "$api/compare/$old_sha...$GITHUB_SHA" --jq .merge_base_commit.sha)" == "$old_sha" ]]
+
+            # 校验 GitHub 返回的所有文件摘要，避免标签指向未完整上传的构建。
+            files+=(SHA256SUMS.txt)
+            gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+            assets=$(gh api "$api/releases/tags/$TAG" --jq '.assets[] | select(.state == "uploaded") | [.digest, .name] | @tsv')
+            for file in "${files[@]}"; do
+              checksum=$(sha256sum "$file" | cut -d ' ' -f1)
+              grep -Fxq "sha256:$checksum"$'\t'"$file" <<< "$assets"
+            done
+            # 仅在旧标签未被其他发布改动时，让源码下载与二进制包对应同一提交。
+            [[ "$(gh api "$api/git/ref/tags/$TAG" --jq .object.sha)" == "$old_sha" ]]
+            gh api --method PATCH "$api/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true --silent
+            exit 0
+          fi
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
           ## Cat Cursor for macOS and Windows
 
