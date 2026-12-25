@@ -14,6 +14,10 @@ on:
         description: To replace an existing release, enable Publish and enter its exact tag (e.g. v0.1.0)
         type: string
         required: false
+      macos_intel:
+        description: Use an Intel runner for the same universal build when macOS ARM64 runners are busy
+        type: boolean
+        default: false
   push:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
@@ -63,7 +67,8 @@ jobs:
   macos:
     name: macOS · Apple silicon and Intel
     needs: version
-    runs-on: macos-26
+    # 仅切换构建机，Xcode 始终编译并校验 arm64 和 x86_64 两种架构。
+    runs-on: ${{ inputs.macos_intel && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
