@@ -115,7 +115,17 @@ jobs:
       - name: Build with Visual Studio and the static runtime
         shell: pwsh
         run: |
-          cmake -S . -B out/windows -G "Visual Studio 17 2022" -A ${{ matrix.arch }}
+          # 托管镜像会升级 Visual Studio，按已安装的工具链匹配 CMake 生成器。
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $installed = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.Tools.ARM64 -property installationVersion
+          if (-not $installed) { throw 'Visual Studio with x64 and ARM64 tools is required.' }
+          $major = ([version]$installed).Major
+          $generator = (cmake -E capabilities | ConvertFrom-Json).generators |
+            Where-Object { $_.name -like "Visual Studio $major *" } |
+            Select-Object -First 1 -ExpandProperty name
+          if (-not $generator) { throw "No CMake generator matches Visual Studio $installed." }
+          Write-Host "Building with $generator ($installed)"
+          cmake -S . -B out/windows -G "$generator" -A ${{ matrix.arch }}
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build out/windows --config Release --parallel
       - name: Verify PE architecture and create the portable ZIP
