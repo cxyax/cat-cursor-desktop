@@ -1,4 +1,4 @@
-//! macOS 应用入口负责单实例、授权原画资源、按点击屏幕定位的菜单栏面板和退出清理，桌面交互委托给 Companion。
+//! macOS 应用入口负责单实例、授权原画、双语菜单栏和作者页的屏幕定位与退出清理，桌面交互委托给 Companion。
 //! 作为登录用户的菜单栏应用运行，不创建 Dock 主窗口或后台守护服务。
 import AppKit
 import SwiftUI
@@ -42,8 +42,9 @@ final class CatApp: NSObject, NSApplicationDelegate {
               let data = try? NSData(contentsOf: url, options: .mappedIfSafe),
               cc_open_art(data.bytes, data.length) else {
             let alert = NSAlert()
-            alert.messageText = "无法加载猫咪素材"
-            alert.informativeText = "请检查应用资源中的 Cats.catpack。系统指针未更改。"
+            alert.messageText = companion.language.text("Could not load cat artwork", "无法加载猫咪素材")
+            alert.informativeText = companion.language.text("Check Cats.catpack in the app resources. Your pointer is unchanged.",
+                                                            "请检查应用资源中的 Cats.catpack。系统指针未更改。")
             alert.runModal()
             NSApp.terminate(nil)
             return
@@ -57,16 +58,19 @@ final class CatApp: NSObject, NSApplicationDelegate {
         if let icon = NSApp.applicationIconImage?.copy() as? NSImage {
             // 复用作者黑猫头像的小尺寸图标，保留眼睛与耳朵的辨识度。
             icon.size = NSSize(width: 20, height: 20)
-            icon.accessibilityDescription = "猫咪指针"
             button.image = icon
-        } else {
-            button.title = "猫"
         }
-        button.toolTip = "猫咪指针"
+        updateStatusTitle()
         button.target = self
         button.action = #selector(togglePanel)
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        let controls = ControlPanel(companion: companion) { [weak self] in
+        let controls = ControlPanel(companion: companion, layoutChanged: { [weak self] in
+            // SwiftUI 提交新文字与内容后，再按当前屏幕重新测量页面。
+            DispatchQueue.main.async {
+                self?.updateStatusTitle()
+                self?.settings?.refit()
+            }
+        }) { [weak self] in
             self?.settings?.orderOut(nil)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self?.companion.call() }
         }
@@ -81,6 +85,16 @@ final class CatApp: NSObject, NSApplicationDelegate {
             UserDefaults.standard.set(true, forKey: "introduced")
             DispatchQueue.main.async { [weak self] in self?.openPanel() }
         }
+    }
+
+    /// 让菜单栏图标、备用文字和辅助功能名称随语言选择立即切换。
+    private func updateStatusTitle() {
+        // 图标仍然复用当前窗口的本地资源。
+        guard let button = item.button else { return }
+        let title = companion.language.text("Cat Cursor", "猫咪指针")
+        button.toolTip = title
+        button.image?.accessibilityDescription = title
+        if button.image == nil { button.title = companion.language.text("Cat", "猫") }
     }
 
     /// 点击菜单栏时在按钮下方展开或收起设置。
@@ -135,6 +149,8 @@ private final class SettingsPanel: NSPanel {
     private let scroll = NSScrollView()
     /// 仅在面板可见时监听其他应用和本应用桌面玩具的点击。
     private var clickMonitors: [Any] = []
+    /// 面板与菜单栏、Dock 和屏幕边缘之间的安全间距。
+    private let gap: CGFloat = 10
     /// 允许键盘操作设置和按 Escape 收起。
     override var canBecomeKey: Bool { true }
     /// 设置面板不作为应用主窗口。
@@ -174,17 +190,29 @@ private final class SettingsPanel: NSPanel {
         let anchor = button.window?.convertToScreen(button.convert(button.bounds, to: nil))
         let localAnchor = anchor.flatMap { screen.frame.intersects($0) ? $0 : nil }
         let visible = screen.visibleFrame
-        let gap: CGFloat = 10
         let barBottom = screen.frame.maxY - max(NSStatusBar.system.thickness, screen.safeAreaInsets.top)
         let top = min(visible.maxY, barBottom, localAnchor?.minY ?? barBottom) - gap
-        let available = top - visible.minY - gap
-        guard available > 0, visible.width > 2 * gap else { return }
+        let center = localAnchor?.midX ?? click?.x ?? visible.midX
+        guard fit(in: visible, top: top, center: center) else { return }
+        makeKeyAndOrderFront(nil)
+        observeOutsideClicks()
+    }
 
-        // 先确定内容的自然尺寸，再限制可见窗口；向下展开时始终固定顶边。
+    /// 切换设置、作者页或语言时固定原来的上边缘，重新适应内容高度。
+    func refit() {
+        // 继续使用打开面板的显示器，避免鼠标移至其他屏幕后发生跳屏。
+        guard isVisible, let screen else { return }
+        _ = fit(in: screen.visibleFrame, top: frame.maxY, center: frame.midX)
+    }
+
+    /// 将当前页面限制在指定工作区内，并把滚动位置重置到页首。
+    private func fit(in visible: NSRect, top: CGFloat, center: CGFloat) -> Bool {
+        // 先确定内容的自然尺寸，再限制可见窗口。
+        let available = top - visible.minY - gap
+        guard available > 0, visible.width > 2 * gap else { return false }
         let natural = document.fittingSize
         let width = min(ceil(natural.width), visible.width - 2 * gap)
         let height = min(ceil(natural.height), floor(available))
-        let center = localAnchor?.midX ?? click?.x ?? visible.midX
         let left = min(visible.maxX - width - gap, max(visible.minX + gap, floor(center - width / 2)))
         scroll.hasHorizontalScroller = width < natural.width
         document.setFrameSize(natural)
@@ -193,8 +221,7 @@ private final class SettingsPanel: NSPanel {
         let start = document.isFlipped ? 0 : max(0, natural.height - scroll.contentSize.height)
         scroll.contentView.scroll(to: NSPoint(x: 0, y: start))
         scroll.reflectScrolledClipView(scroll.contentView)
-        makeKeyAndOrderFront(nil)
-        observeOutsideClicks()
+        return true
     }
 
     /// 点击其他应用或毛线球时收起设置，菜单栏按钮仍由原来的开关动作处理。

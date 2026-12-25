@@ -1,4 +1,4 @@
-// 桌面程序以只读资源内嵌图标、授权原画和音效，资源名与共享音效表一致。
+// 桌面程序内嵌图标、授权原画和音效，版本资源为系统文件属性提供英中双语产品名称。
 #pragma code_page(65001)
 #include <winver.h>
 
@@ -27,6 +27,15 @@ FILETYPE VFT_APP
 BEGIN
     BLOCK "StringFileInfo"
     BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Cat Cursor\0"
+            VALUE "FileVersion", "0.1.0\0"
+            VALUE "InternalName", "CatCursor\0"
+            VALUE "OriginalFilename", "CatCursor.exe\0"
+            VALUE "ProductName", "Cat Cursor\0"
+            VALUE "ProductVersion", "0.1.0\0"
+        END
         BLOCK "080404B0"
         BEGIN
             VALUE "FileDescription", "猫咪指针\0"
@@ -39,6 +48,6 @@ BEGIN
     END
     BLOCK "VarFileInfo"
     BEGIN
-        VALUE "Translation", 0x0804, 1200
+        VALUE "Translation", 0x0409, 1200, 0x0804, 1200
     END
 END

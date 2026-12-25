@@ -1,9 +1,46 @@
 //! 桌面伴随模块串联 AppKit 只读鼠标观察、显示器刷新、光标会话与共享猫咪内核。
-//! 界面线程协调菜单避让、跨屏毛线球和水波窗口，分别按猫咪及玩具所在的屏幕绘制。
+//! 界面线程协调菜单避让、跨屏毛线球和水波窗口，并按用户选择的语言提供会话反馈。
 import AppKit
 import Combine
 import QuartzCore
 import ServiceManagement
+
+/// 菜单栏面板的显示语言，使用独立的应用偏好，不更改系统语言。
+enum InterfaceLanguage: String, CaseIterable {
+    /// 首次安装及无法识别旧偏好时使用英文。
+    case english = "en"
+    /// 面板、帮助与操作反馈使用简体中文。
+    case simplifiedChinese = "zh-Hans"
+
+    /// 在任何界面语言下都能辨认的语言名称。
+    var title: String { self == .english ? "English" : "简体中文" }
+
+    /// 按同一份偏好选择原生控件、悬浮提示和系统通知中的文本。
+    func text(_ english: String, _ chinese: String) -> String {
+        // 切换时立即使用新语言，无需重建桌面会话。
+        self == .english ? english : chinese
+    }
+}
+
+/// 保留操作结果本身，使已显示的提示也能随设置切换语言。
+private enum CompanionNotice {
+    /// 本地音频播放失败。
+    case audioFailed
+    /// 系统未能写入登录项，附带系统返回的错误说明。
+    case loginFailed(String)
+    /// 系统仍在等待用户允许登录项。
+    case loginApproval
+    /// 无法安全接管当前指针。
+    case replacementUnavailable
+    /// 恢复请求尚未生效。
+    case restoreFailed
+    /// 当前系统未提供光标类型。
+    case cursorUnavailable
+    /// 猫咪面板未能显示。
+    case renderFailed
+    /// 系统拒绝在后台隐藏箭头。
+    case hideDenied
+}
 
 /// 菜单栏可切换的两种毛色。
 enum CoatChoice: String, CaseIterable {
@@ -14,8 +51,11 @@ enum CoatChoice: String, CaseIterable {
 
     /// 将用户的毛色选择转换为共享内核的绘制类型。
     var pigment: CCCoat { self == .midnight ? CCCoatBlack : CCCoatGinger }
-    /// 面板和辅助功能共用的显示名称。
-    var title: String { self == .midnight ? "黑猫" : "橘猫" }
+    /// 按面板语言提供毛色按钮和辅助功能共用的名称。
+    func title(in language: InterfaceLanguage) -> String {
+        // 不改变已经持久化的毛色标识。
+        self == .midnight ? language.text("Black", "黑猫") : language.text("Ginger", "橘猫")
+    }
 }
 
 /// 暂时停止观察鼠标的系统原因，屏幕唤醒与会话激活必须分别匹配。
@@ -39,8 +79,31 @@ final class Companion: NSObject, ObservableObject {
     @Published private(set) var running = true
     /// 是否已成功开启本次会话的实验性箭头替换。
     @Published private(set) var replacing = false
-    /// 当前光标模式和登录项设置的反馈信息。
-    @Published private(set) var message = ""
+    /// 应用语言在退出后保留，首次启动默认使用英文。
+    @Published var language = InterfaceLanguage(rawValue: UserDefaults.standard.string(forKey: "language") ?? "") ?? .english {
+        didSet {
+            // 仅保存本应用的选择，保留系统及其他应用的语言偏好。
+            UserDefaults.standard.set(language.rawValue, forKey: "language")
+        }
+    }
+    /// 最近一次需要告知用户的操作结果。
+    @Published private var notice: CompanionNotice?
+    /// 根据当前语言呈现登录项、声音和指针恢复反馈。
+    var message: String {
+        // 系统原始错误说明保留原文，方便用户对照系统设置排查。
+        let text = language.text
+        switch notice {
+        case .audioFailed: return text("Audio playback failed. Check your sound output.", "音效未能播放，请检查系统声音输出设备。")
+        case .loginFailed(let reason): return text("Login settings unchanged. ", "登录项未更改，") + reason
+        case .loginApproval: return text("Allow Cat Cursor in System Settings → Login Items & Extensions.", "请在系统设置的“登录项与扩展”中允许猫咪启动。")
+        case .replacementUnavailable: return text("The pointer or rescue shortcut is unavailable. Keeping the system pointer.", "当前系统无法识别箭头或恢复快捷键已被占用，保留原指针。")
+        case .restoreFailed: return text("Could not restore the pointer. Press ⌃⌥⌘K again or quit.", "系统暂未恢复箭头，请再次按 ⌃⌥⌘K 或退出应用。")
+        case .cursorUnavailable: return text("Cursor type unavailable. Following the system pointer.", "系统未返回光标类型，已恢复普通跟随。")
+        case .renderFailed: return text("The overlay could not be shown. Pointer replacement stopped.", "透明面板无法显示，已停止替换。")
+        case .hideDenied: return text("macOS declined to hide the arrow. Following the system pointer.", "系统未允许后台隐藏箭头，已恢复普通跟随。")
+        case nil: return ""
+        }
+    }
     /// 登录项是否已在系统中生效。
     @Published private(set) var loginEnabled = SMAppService.mainApp.status == .enabled
     /// 用户上次选择的猫咪外观。
@@ -146,7 +209,7 @@ final class Companion: NSObject, ObservableObject {
             name: restoreNotification, object: nil)
         audio.onVolume = { [weak self] in self?.call(CCCallVolume) }
         audio.onFailure = { [weak self] in
-            self?.message = "音效未能播放，请检查系统声音输出设备。"
+            self?.notice = .audioFailed
         }
         resume()
     }
@@ -187,12 +250,12 @@ final class Companion: NSObject, ObservableObject {
     /// 通过系统登录项服务保存自启动意愿，提示需要额外确认的情况。
     func setLogin(_ enable: Bool) {
         // 不修改登录项之外的系统偏好。
-        message = ""
+        notice = nil
         do {
             if enable { try SMAppService.mainApp.register() }
             else { try SMAppService.mainApp.unregister() }
         } catch {
-            message = "登录项未更改，" + error.localizedDescription
+            notice = .loginFailed(error.localizedDescription)
         }
         refreshLogin()
     }
@@ -202,13 +265,14 @@ final class Companion: NSObject, ObservableObject {
         // 系统可能要求用户在登录项设置中允许应用。
         let status = SMAppService.mainApp.status
         loginEnabled = status == .enabled
-        if status == .requiresApproval { message = "请在系统设置的“登录项与扩展”中允许猫咪启动。" }
+        if status == .requiresApproval { notice = .loginApproval }
+        else if case .loginApproval = notice { notice = nil }
     }
 
     /// 用户显式开启实验模式，原生能力不可用时保持跟随。
     func setReplacement(_ enable: Bool) {
         // 恢复操作永远可用，即使面板已经暂停。
-        message = ""
+        notice = nil
         guard enable else {
             restore()
             wake()
@@ -219,7 +283,7 @@ final class Companion: NSObject, ObservableObject {
                 NotificationCenter.default.post(name: restoreNotification, object: nil)
             }
         }) else {
-            message = "当前系统无法识别箭头或恢复快捷键已被占用，保留原指针。"
+            notice = .replacementUnavailable
             return
         }
         replacing = true
@@ -231,7 +295,7 @@ final class Companion: NSObject, ObservableObject {
     private func restore() {
         // 仅在归还成功后更新设置开关。
         guard cc_mac_disarm() else {
-            message = "系统暂未恢复箭头，请再次按 ⌃⌥⌘K 或退出应用。"
+            notice = .restoreFailed
             return
         }
         hidden = false
@@ -427,7 +491,7 @@ private extension Companion {
         inspectAfter = now + 1.0 / 30
         guard let current = NSCursor.currentSystem else {
             restore()
-            message = "系统未返回光标类型，已恢复普通跟随。"
+            notice = .cursorUnavailable
             return false
         }
         let normal = NSCursor.arrow
@@ -514,7 +578,7 @@ private extension Companion {
         if !dot { releaseArrow() }
         guard panel.present(pose, on: screen, mouse: mouse, zoom: zoom, coat: coat.pigment, dot: dot) else {
             restore()
-            message = "透明面板无法显示，已停止替换。"
+            notice = .renderFailed
             waitForPointer()
             return
         }
@@ -524,7 +588,7 @@ private extension Companion {
             hidden = cc_mac_hide()
             if !hidden {
                 restore()
-                message = "系统未允许后台隐藏箭头，已恢复普通跟随。"
+                notice = .hideDenied
             }
         }
         if audible && pose.sound != CCSilent { audio.play(pose.sound) }

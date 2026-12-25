@@ -1,4 +1,4 @@
-# Windows 宿主链接共享猫咪与毛线球内核，内嵌原画和音效。macOS 使用原生 Xcode 工程。
+# Windows 宿主链接共享猫咪与毛线球内核，内嵌原画和音效，使用系统通用控件展示双语作者页。
 cmake_minimum_required(VERSION 3.24)
 project(CatCursor VERSION 0.1.0 LANGUAGES C)
 
@@ -40,9 +40,12 @@ set_property(SOURCE Windows/CatCursor.rc APPEND PROPERTY OBJECT_DEPENDS
 )
 target_compile_definitions(CatCursor PRIVATE
     UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX OEMRESOURCE
+    "$<$<COMPILE_LANGUAGE:C>:CAT_DESKTOP_VERSION=L\"${PROJECT_VERSION}\">"
     WINVER=0x0A00 _WIN32_WINNT=0x0A00
 )
-target_link_libraries(CatCursor PRIVATE user32 gdi32 advapi32 shell32 shcore winmm ole32 uuid wtsapi32)
+target_link_libraries(CatCursor PRIVATE user32 gdi32 advapi32 shell32 shcore winmm ole32 uuid wtsapi32 comctl32)
 if(MSVC)
+    # 原生任务对话框及可点击的作者链接需要启用通用控件第六版。
+    target_link_options(CatCursor PRIVATE "/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'")
     target_compile_options(CatCursor PRIVATE "$<$<COMPILE_LANGUAGE:C>:/utf-8>" "$<$<COMPILE_LANGUAGE:C>:/W4>")
 endif()

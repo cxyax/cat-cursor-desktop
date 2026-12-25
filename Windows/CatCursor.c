@@ -1,6 +1,6 @@
 /**
  * Windows 桌面入口把原始鼠标脉冲与真实屏幕坐标合并，按指针屏幕帧率调度并通知布局变化。
- * 原声播放与托盘操作由主线程协调，光标保护、音量订阅和猫咪玩具窗分别管理系统资源。
+ * 双语提示、作者页、原声播放与托盘操作由主线程协调，光标保护、音量订阅和猫咪玩具窗分别管理系统资源。
  */
 #include "Tray.h"
 #include <mmsystem.h>
@@ -90,7 +90,7 @@ static void observe(bool enabled) {
     if (app.observing == enabled) return;
     RAWINPUTDEVICE device = {1, 2, enabled ? RIDEV_INPUTSINK : RIDEV_REMOVE, enabled ? app.window : NULL};
     if (RegisterRawInputDevices(&device, 1, sizeof(device))) app.observing = enabled;
-    else if (enabled) tray_notice(L"鼠标事件订阅不可用，已保留位置跟随，滚动反馈可能缺失。");
+    else if (enabled) tray_notice(tray_text(L"Mouse events are unavailable. Following still works, but scrolling may not trigger a roll.", L"鼠标事件订阅不可用，已保留位置跟随，滚动反馈可能缺失。"));
 }
 
 /** 合并同一帧收到的设备按键与滚动消息，真实位置由系统查询提供。 */
@@ -130,7 +130,7 @@ static void play(CCSound sound) {
         PlaySoundW((LPCWSTR)(const void *)waves[sound], NULL, SND_MEMORY | SND_ASYNC | SND_NODEFAULT)) return;
     if (now() >= noticeAfter) {
         noticeAfter = now() + 10;
-        tray_notice(L"音效未能播放，请检查系统声音输出设备。");
+        tray_notice(tray_text(L"Audio playback failed. Check your sound output.", L"音效未能播放，请检查系统声音输出设备。"));
     }
 }
 
@@ -139,7 +139,7 @@ static GuardResult restore(void) {
     // 未进入替换模式时不会更改指针。
     GuardResult result = guard_stop(&app.guard);
     if (result == GuardRestoreFailed) {
-        tray_notice(L"系统未确认箭头还原，请在鼠标属性的“指针”页重新应用原方案。");
+        tray_notice(tray_text(L"Restore was not confirmed. Reapply your pointer scheme in Mouse Properties → Pointers.", L"系统未确认箭头还原，请在鼠标属性的“指针”页重新应用原方案。"));
     }
     return result;
 }
@@ -180,7 +180,7 @@ static void render(void) {
         app.prefs.coat, app.prefs.compactMenus, app.prefs.yarnEnabled, &pose);
     if (result == SurfaceFailed) {
         inhibit(Paused, true);
-        tray_notice(L"透明窗口绘制失败，已暂停。请从托盘选择继续跟随。");
+        tray_notice(tray_text(L"The overlay could not be drawn. Select Resume following in the tray to try again.", L"透明窗口绘制失败，已暂停。请从托盘选择继续跟随。"));
         return;
     }
     if (result == SurfaceHidden) {
@@ -208,15 +208,20 @@ static void choose(void) {
         case TrayPointer:
             if (app.guard.process) restore();
             else if (!app.blocked && app.surface.cat.bitmap && guard_start(&app.guard)) {
-                tray_notice(L"圆点已开启。按 Ctrl+Alt+Shift+K 恢复系统箭头并暂停。");
+                tray_notice(tray_text(L"Dot enabled. Press Ctrl+Alt+Shift+K to restore the system pointer and pause.", L"圆点已开启。按 Ctrl+Alt+Shift+K 恢复系统箭头并暂停。"));
             } else {
-                tray_notice(L"无法替换箭头或恢复热键被占用，继续使用系统指针。");
+                tray_notice(tray_text(L"The pointer or rescue shortcut is unavailable. Keeping the system pointer.", L"无法替换箭头或恢复热键被占用，继续使用系统指针。"));
             }
             break;
         case TrayCall:
             // 手动试听独立于互动音效开关，不永久解除静音。
             play(CCMeowSound);
             app.pending.call = CCCallPreview;
+            break;
+        case TrayAbout:
+            // 作者页关闭后丢弃在对话框中产生的鼠标操作，不将点击转为桌面拍击。
+            tray_about(app.window);
+            app.pending = (CCInput){0};
             break;
         case TrayRecall:
             surface_reset_yarn(&app.surface);
@@ -337,12 +342,13 @@ static int dispatch(void) {
 static bool setup(HINSTANCE instance) {
     // 入口和时钟就绪之前保持暂停，避免错误路径改动系统光标。
     app.blocked = Paused;
+    // 在读取原画前恢复语言，资源缺失的启动提示也使用用户上次的选择。
+    app.prefs = tray_load();
     // 锁定主程序的只读原画，资源指针在可执行模块卸载前始终有效。
     HRSRC info = FindResourceW(instance, MAKEINTRESOURCEW(102), RT_RCDATA);
     if (!info) return false;
     HGLOBAL artwork = LoadResource(instance, info);
     if (!artwork || !cc_open_art(LockResource(artwork), SizeofResource(instance, info))) return false;
-    app.prefs = tray_load();
     LARGE_INTEGER frequency;
     if (!QueryPerformanceFrequency(&frequency)) return false;
     app.frequency = (double)frequency.QuadPart;
@@ -355,7 +361,7 @@ static bool setup(HINSTANCE instance) {
     type.lpszClassName = className;
     if (!RegisterClassW(&type) || !surface_register(instance)) return false;
     DWORD flags = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST | WS_EX_LAYERED | WS_EX_TRANSPARENT;
-    app.window = CreateWindowExW(flags, className, L"猫咪指针", WS_POPUP,
+    app.window = CreateWindowExW(flags, className, tray_text(L"Cat Cursor", L"猫咪指针"), WS_POPUP,
                                  0, 0, CC_TILE, CC_TILE, NULL, NULL, instance, NULL);
     if (!app.window || !tray_add(app.window)) return false;
     app.taskbarMessage = RegisterWindowMessageW(L"TaskbarCreated");
@@ -384,7 +390,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int
     app.audioReady = SUCCEEDED(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED));
     int code = 1;
     if (setup(instance)) code = dispatch();
-    else MessageBoxW(NULL, L"无法载入猫咪素材或初始化桌面窗口与托盘，系统指针未更改。", L"猫咪指针", MB_ICONERROR);
+    else MessageBoxW(NULL, tray_text(L"Could not load the artwork or create the overlay and tray. Your pointer is unchanged.", L"无法载入猫咪素材或初始化桌面窗口与托盘，系统指针未更改。"), tray_text(L"Cat Cursor", L"猫咪指针"), MB_ICONERROR);
     if (app.window && IsWindow(app.window)) DestroyWindow(app.window);
     guard_stop(&app.guard);
     if (app.timer) CloseHandle(app.timer);
